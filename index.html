@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GradPulse — High School GPA, AP/Honors &amp; Final Exam What-If</title>
+  <meta name="description" content="Calculate unweighted and weighted (Honors/AP/IB) high school GPA, run Final Exam What-If scenarios, and export a printable Academic Summary PDF." />
+  <meta name="theme-color" content="#0f2933" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GradPulse" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    :root { --safe-bottom: env(safe-area-inset-bottom, 0px); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: #f1f6f7;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+    @media (min-width: 768px) { body { padding-bottom: 24px; } }
+    @media (max-width: 640px) { input, select, textarea { font-size: 16px !important; } }
+    .mobile-bottom-bar { padding-bottom: calc(10px + var(--safe-bottom)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-[#0f2933] text-white sticky top-0 z-30 shadow-md border-b border-teal-950">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img id="app-logo" src="data:image/jpeg;base64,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" alt="GradPulse Logo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover ring-2 ring-teal-400/70 shrink-0" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight truncate">GradPulse</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-400/20 text-teal-200 border border-teal-400/40">GPA &amp; Final Exam What-If</span>
+          </div>
+          <p class="text-[11px] text-teal-200/80 truncate">100% Private &bull; Saved Locally</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="exportJsonBackup()" title="Save Backup (.json)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-teal-900/70 hover:bg-teal-800 text-xs font-medium text-teal-50 border border-teal-700/60 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Save File</span>
+        </button>
+        <label title="Load Backup (.json)" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-teal-900/70 hover:bg-teal-800 text-xs font-medium text-teal-50 border border-teal-700/60 transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Load File</span>
+          <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+        </label>
+        <button onclick="loadDemoCourses()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 text-xs font-semibold border border-emerald-400/30 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Demo</span>
+        </button>
+        <button onclick="resetCourses()" title="Start Blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i><span class="hidden md:inline">Reset</span>
+        </button>
+        <button onclick="openInstallModal()" title="Install iOS / Android App" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-950 text-xs font-bold transition shadow-sm">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i><span class="hidden md:inline">App</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-[#163a47] border-t border-teal-900/60">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar" id="step-tabs"></div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="kpi-strip"></section>
+    <section id="step-content" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6"></section>
+
+    <div class="hidden md:flex items-center justify-between pt-1">
+      <button onclick="prevStep()" id="desktop-prev-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition disabled:opacity-40">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i><span>Previous</span>
+      </button>
+      <div class="flex items-center gap-3">
+        <button onclick="generateGpaPDF()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow-sm transition">
+          <i data-lucide="file-text" class="w-4 h-4"></i><span>Export GPA Summary PDF</span>
+        </button>
+        <button onclick="nextStep()" id="desktop-next-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0f2933] hover:bg-teal-950 text-white text-sm font-semibold shadow-sm transition disabled:opacity-40">
+          <span>Next Step</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <footer class="bg-slate-200/70 border border-slate-300/70 rounded-xl p-3.5 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-start gap-2">
+        <i data-lucide="shield-check" class="w-4 h-4 text-[#0f2933] shrink-0 mt-0.5"></i>
+        <p>
+          <strong class="text-slate-800">Disclaimer &amp; Local Privacy:</strong> GradPulse is an independent student GPA and grade-planning calculator using standard 4.0 unweighted and +0.5 Honors / +1.0 AP/IB weighted scales. School districts vary—always confirm official GPA calculations on your school transcript. All course data stays 100% locally in your browser (<code class="text-[11px] bg-slate-300/60 px-1 rounded">localStorage</code>).
+        </p>
+      </div>
+      <span class="text-[11px] text-slate-500 shrink-0 font-medium">GradPulse v1.0</span>
+    </footer>
+  </main>
+
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3 pt-2.5 mobile-bottom-bar z-30 flex items-center justify-between gap-2 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+    <button onclick="prevStep()" id="mobile-prev-btn" class="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold disabled:opacity-40">
+      <i data-lucide="chevron-left" class="w-4 h-4"></i><span>Prev</span>
+    </button>
+    <div class="text-center px-1 shrink-0"><div class="text-[11px] font-bold text-slate-800" id="mobile-step-label">Step 1/4</div></div>
+    <button onclick="generateGpaPDF()" class="inline-flex items-center justify-center gap-1 py-2.5 px-3.5 rounded-xl bg-teal-700 text-white text-xs font-bold shadow-sm">
+      <i data-lucide="file-down" class="w-4 h-4"></i><span>PDF</span>
+    </button>
+    <button onclick="nextStep()" id="mobile-next-btn" class="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl bg-[#0f2933] text-white text-xs font-semibold disabled:opacity-40">
+      <span>Next</span><i data-lucide="chevron-right" class="w-4 h-4"></i>
+    </button>
+  </nav>
+
+  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img id="modal-logo" src="data:image/jpeg;base64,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" alt="GradPulse" class="w-9 h-9 rounded-xl object-cover" />
+          <h3 class="font-bold text-base text-slate-900">Install GradPulse on Your Phone</h3>
+        </div>
+        <button onclick="closeInstallModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-700">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1 flex items-center gap-1.5"><i data-lucide="smartphone" class="w-4 h-4 text-[#0f2933]"></i> iPhone / iPad (Safari)</div>
+          <p class="text-xs text-slate-600">Open in <strong>Safari</strong>, tap <strong>Share</strong>, and tap <strong>Add to Home Screen</strong>.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1 flex items-center gap-1.5"><i data-lucide="tablet-smartphone" class="w-4 h-4 text-[#0f2933]"></i> Android (Chrome)</div>
+          <p class="text-xs text-slate-600">Open in <strong>Chrome</strong>, tap <strong>&#8942;</strong>, and tap <strong>Install app</strong>.</p>
+        </div>
+      </div>
+      <button onclick="closeInstallModal()" class="w-full py-2.5 rounded-xl bg-[#0f2933] text-white text-sm font-semibold">Got It</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed top-20 right-4 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400"></i><span id="toast-msg">Saved</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'gradpulse_gpa_v1';
+    const STEPS = [
+      { id: 0, label: 'Courses & GPA', icon: 'book-open' },
+      { id: 1, label: 'Final Exam What-If', icon: 'calculator' },
+      { id: 2, label: 'GPA Target Sim', icon: 'target' },
+      { id: 3, label: 'Transcript & PDF', icon: 'file-spreadsheet' }
+    ];
+
+    const GRADE_POINTS = { 'A+': 4.0, 'A': 4.0, 'A-': 3.7, 'B+': 3.3, 'B': 3.0, 'B-': 2.7, 'C+': 2.3, 'C': 2.0, 'C-': 1.7, 'D': 1.0, 'F': 0.0 };
+    const LEVELS = { Regular: 0.0, Honors: 0.5, 'AP / IB': 1.0 };
+
+    function defaultState() {
+      return {
+        currentStep: 0,
+        filterYear: 'all',
+        whatIf: { currentGrade: 88, finalWeight: 20, targetGrade: 90 },
+        targetSim: { targetGpa: 3.85, futureCredits: 6 },
+        courses: []
+      };
+    }
+
+    function demoState() {
+      return {
+        currentStep: 0,
+        filterYear: 'all',
+        whatIf: { currentGrade: 88.5, finalWeight: 20, targetGrade: 90 },
+        targetSim: { targetGpa: 3.85, futureCredits: 6 },
+        courses: [
+          { id: 'c1', year: '10th', name: 'AP World History', level: 'AP / IB', credits: 1.0, grade: 'A-' },
+          { id: 'c2', year: '10th', name: 'Honors Chemistry', level: 'Honors', credits: 1.0, grade: 'B+' },
+          { id: 'c3', year: '10th', name: 'Honors Algebra II', level: 'Honors', credits: 1.0, grade: 'A' },
+          { id: 'c4', year: '11th', name: 'AP Calculus BC', level: 'AP / IB', credits: 1.0, grade: 'A' },
+          { id: 'c5', year: '11th', name: 'AP English Language', level: 'AP / IB', credits: 1.0, grade: 'A-' },
+          { id: 'c6', year: '11th', name: 'Spanish III', level: 'Regular', credits: 1.0, grade: 'A' },
+          { id: 'c7', year: '11th', name: 'AP Computer Science A', level: 'AP / IB', credits: 1.0, grade: 'A+' }
+        ]
+      };
+    }
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(), ...parsed,
+          whatIf: { ...defaultState().whatIf, ...(parsed.whatIf || {}) },
+          targetSim: { ...defaultState().targetSim, ...(parsed.targetSim || {}) }
+        };
+      } catch { return defaultState(); }
+    }
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} renderKPIs(); }
+    function showToast(msg) {
+      const t = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden'); clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function calcStats(courses) {
+      let cred = 0, uwPts = 0, wPts = 0;
+      (courses || []).forEach(c => {
+        const cr = parseFloat(c.credits) || 0;
+        const base = GRADE_POINTS[c.grade] ?? 0;
+        const boost = base > 0 ? (LEVELS[c.level] || 0) : 0;
+        cred += cr;
+        uwPts += cr * base;
+        wPts += cr * (base + boost);
+      });
+      return {
+        credits: cred,
+        uwGpa: cred ? uwPts / cred : 0,
+        wGpa: cred ? wPts / cred : 0
+      };
+    }
+
+    function renderStepTabs() {
+      document.getElementById('step-tabs').innerHTML = STEPS.map(s => `
+        <button onclick="goToStep(${s.id})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${state.currentStep === s.id ? 'bg-teal-400 text-slate-950 shadow-sm' : 'text-teal-100/80 hover:bg-teal-900/70'}">
+          <i data-lucide="${s.icon}" class="w-3.5 h-3.5"></i><span>${s.id + 1}. ${s.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderKPIs() {
+      const st = calcStats(state.courses);
+      const apCount = state.courses.filter(c => c.level === 'AP / IB').length;
+      const honCount = state.courses.filter(c => c.level === 'Honors').length;
+      document.getElementById('kpi-strip').innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Unweighted GPA</div>
+          <div class="mt-1 text-xl font-extrabold text-slate-900">${st.uwGpa.toFixed(3)} <span class="text-xs font-medium text-slate-400">/ 4.0</span></div>
+          <div class="text-[11px] text-slate-500 mt-1">${state.courses.length} courses logged</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Weighted GPA</div>
+          <div class="mt-1 text-xl font-extrabold text-teal-700">${st.wGpa.toFixed(3)} <span class="text-xs font-medium text-slate-400">/ 5.0</span></div>
+          <div class="text-[11px] text-slate-500 mt-1">+0.5 Honors / +1.0 AP-IB</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Course Rigor</div>
+          <div class="mt-1 text-lg font-extrabold text-slate-900">${apCount} AP &bull; ${honCount} Hon</div>
+          <div class="text-[11px] text-slate-500 mt-1">Weighted boosts applied</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Credits</div>
+          <div class="mt-1 text-lg font-extrabold text-slate-900">${st.credits.toFixed(1)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Cumulative credits</div>
+        </div>
+      `;
+    }
+
+    function renderStepContent() {
+      const el = document.getElementById('step-content');
+      if (state.currentStep === 0) el.innerHTML = renderCoursesStep();
+      else if (state.currentStep === 1) el.innerHTML = renderWhatIfStep();
+      else if (state.currentStep === 2) el.innerHTML = renderTargetSimStep();
+      else el.innerHTML = renderTranscriptStep();
+
+      document.getElementById('mobile-step-label').textContent = `Step ${state.currentStep + 1}/4`;
+      document.getElementById('desktop-prev-btn').disabled = state.currentStep === 0;
+      document.getElementById('mobile-prev-btn').disabled = state.currentStep === 0;
+      document.getElementById('desktop-next-btn').disabled = state.currentStep === STEPS.length - 1;
+      document.getElementById('mobile-next-btn').disabled = state.currentStep === STEPS.length - 1;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCoursesStep() {
+      const filtered = state.courses.filter(c => state.filterYear === 'all' || c.year === state.filterYear);
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">1. Courses &amp; GPA Calculator</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Add classes by grade level and rigor to compute unweighted &amp; weighted GPA instantly.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 border border-slate-200 p-3.5 rounded-xl">
+            <select id="co-year" class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium min-w-0 truncate">
+              ${['9th','10th','11th','12th'].map(y => `<option value="${y}">${y}</option>`).join('')}
+            </select>
+            <input id="co-name" type="text" placeholder="Course name (e.g., AP Biology)" class="sm:col-span-4 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+            <select id="co-level" class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium min-w-0 truncate">
+              ${Object.keys(LEVELS).map(l => `<option value="${l}">${l}</option>`).join('')}
+            </select>
+            <select id="co-cred" class="sm:col-span-1 px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium min-w-0 truncate">
+              <option value="1">1.0</option><option value="0.5">0.5</option>
+            </select>
+            <select id="co-grade" class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium min-w-0 truncate">
+              ${Object.keys(GRADE_POINTS).map(g => `<option value="${g}">${g}</option>`).join('')}
+            </select>
+            <button onclick="addCourse()" class="sm:col-span-1 py-2 px-3 rounded-lg bg-[#0f2933] text-white text-xs font-bold">Add</button>
+          </div>
+
+          <div class="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-xl w-fit">
+            ${['all','9th','10th','11th','12th'].map(y => `
+              <button onclick="state.filterYear='${y}'; renderStepContent();" class="px-3 py-1 rounded-lg text-xs font-semibold transition ${state.filterYear === y ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">${y === 'all' ? 'All Years' : y}</button>
+            `).join('')}
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2.5 px-3 font-bold">Year</th>
+                  <th class="py-2.5 px-3 font-bold">Course</th>
+                  <th class="py-2.5 px-3 font-bold">Level</th>
+                  <th class="py-2.5 px-3 font-bold">Credits</th>
+                  <th class="py-2.5 px-3 font-bold">Grade</th>
+                  <th class="py-2.5 px-2 w-10"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${filtered.length ? filtered.map(c => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-semibold text-slate-600">${escapeHtml(c.year)}</td>
+                    <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(c.name)}</td>
+                    <td class="py-2.5 px-3 text-slate-600">${escapeHtml(c.level)}</td>
+                    <td class="py-2.5 px-3 text-slate-600">${c.credits}</td>
+                    <td class="py-2.5 px-3">
+                      <select onchange="updateCourseGrade('${c.id}', this.value)" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold min-w-0 truncate">
+                        ${Object.keys(GRADE_POINTS).map(g => `<option value="${g}" ${c.grade === g ? 'selected' : ''}>${g}</option>`).join('')}
+                      </select>
+                    </td>
+                    <td class="py-2.5 px-2 text-right">
+                      <button onclick="removeCourse('${c.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </td>
+                  </tr>
+                `).join('') : `<tr><td colspan="6" class="p-6 text-center text-xs text-slate-400">No courses yet. Add above or click Demo.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWhatIfStep() {
+      const w = state.whatIf;
+      const cur = parseFloat(w.currentGrade) || 0;
+      const wt = Math.min(99, Math.max(1, parseFloat(w.finalWeight) || 20)) / 100;
+      const tgt = parseFloat(w.targetGrade) || 90;
+      const needed = (tgt - cur * (1 - wt)) / wt;
+      const badge = needed <= 80 ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : (needed <= 95 ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-rose-100 text-rose-800 border-rose-300');
+
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">2. Final Exam "What-If" Calculator</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Find out the exact score you need on your final exam to hit your target course grade.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Current Grade Before Final (%)</label>
+              <input type="number" step="0.1" value="${w.currentGrade}" oninput="state.whatIf.currentGrade=this.value; saveState(); renderStepContent();" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Final Exam Weight (%)</label>
+              <input type="number" step="1" min="1" max="99" value="${w.finalWeight}" oninput="state.whatIf.finalWeight=this.value; saveState(); renderStepContent();" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Target Overall Grade (%)</label>
+              <input type="number" step="0.1" value="${w.targetGrade}" oninput="state.whatIf.targetGrade=this.value; saveState(); renderStepContent();" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+          </div>
+          <div class="p-6 rounded-2xl border ${badge} text-center space-y-1">
+            <div class="text-xs font-bold uppercase tracking-wider">Score Needed on Final Exam</div>
+            <div class="text-4xl font-black">${needed.toFixed(1)}%</div>
+            <div class="text-xs font-medium">${needed > 100 ? 'Above 100% — check if extra credit is available or adjust target.' : needed <= 0 ? 'You already locked in your target grade!' : 'Achievable with focused prep!'}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTargetSimStep() {
+      const st = calcStats(state.courses);
+      const sim = state.targetSim;
+      const target = parseFloat(sim.targetGpa) || 3.8;
+      const fut = Math.max(0.5, parseFloat(sim.futureCredits) || 6);
+      const curPts = st.uwGpa * st.credits;
+      const reqGpa = ((target * (st.credits + fut)) - curPts) / fut;
+
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">3. Cumulative GPA Target Simulator</h2>
+            <p class="text-xs text-slate-500 mt-0.5">See what unweighted average you need in upcoming classes to reach a target cumulative GPA.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Target Unweighted GPA (4.0 scale)</label>
+              <input type="number" step="0.01" min="0" max="4" value="${sim.targetGpa}" oninput="state.targetSim.targetGpa=this.value; saveState(); renderStepContent();" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Remaining Future Credits</label>
+              <input type="number" step="0.5" min="0.5" value="${sim.futureCredits}" oninput="state.targetSim.futureCredits=this.value; saveState(); renderStepContent();" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+          </div>
+          <div class="p-6 rounded-2xl bg-teal-50 border border-teal-200 text-center space-y-1">
+            <div class="text-xs font-bold uppercase tracking-wider text-teal-800">Required Average GPA Across Next ${fut} Credits</div>
+            <div class="text-4xl font-black text-teal-900">${reqGpa.toFixed(3)}</div>
+            <div class="text-xs text-teal-700">${reqGpa > 4.0 ? 'Exceeds 4.000 unweighted — consider extending timeline or aiming slightly lower.' : 'Within reach on a 4.000 unweighted scale!'}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTranscriptStep() {
+      const years = ['9th', '10th', '11th', '12th'];
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">4. Grade-by-Grade Breakdown &amp; PDF</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Review GPA by high school year and export a clean Academic Summary PDF.</p>
+            </div>
+            <button onclick="generateGpaPDF()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm self-start">
+              <i data-lucide="file-down" class="w-4 h-4"></i><span>Download GPA Summary PDF</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            ${years.map(y => {
+              const list = state.courses.filter(c => c.year === y);
+              const st = calcStats(list);
+              return `
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                  <div class="font-bold text-sm text-slate-900">${y} Grade</div>
+                  <div class="text-xs text-slate-500 mt-0.5">${list.length} courses &bull; ${st.credits.toFixed(1)} cr</div>
+                  <div class="mt-2 text-sm">UW: <strong>${st.uwGpa.toFixed(2)}</strong> &bull; W: <strong class="text-teal-700">${st.wGpa.toFixed(2)}</strong></div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function addCourse() {
+      const year = document.getElementById('co-year').value;
+      const name = (document.getElementById('co-name').value || '').trim();
+      const level = document.getElementById('co-level').value;
+      const credits = parseFloat(document.getElementById('co-cred').value) || 1.0;
+      const grade = document.getElementById('co-grade').value;
+      if (!name) return showToast('Enter course name');
+      state.courses.push({ id: 'co_' + Date.now(), year, name, level, credits, grade });
+      saveState(); renderStepContent(); showToast('Course added');
+    }
+    function updateCourseGrade(id, grade) { const c = state.courses.find(x => x.id === id); if (c) c.grade = grade; saveState(); }
+    function removeCourse(id) { state.courses = state.courses.filter(x => x.id !== id); saveState(); renderStepContent(); }
+    function goToStep(id) { state.currentStep = id; saveState(); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function prevStep() { if (state.currentStep > 0) goToStep(state.currentStep - 1); }
+    function nextStep() { if (state.currentStep < STEPS.length - 1) goToStep(state.currentStep + 1); }
+    function loadDemoCourses() { state = demoState(); saveState(); renderAll(); showToast('Demo courses loaded'); }
+
+    let _resetArmed = false;
+    function resetCourses() {
+      if (!_resetArmed) { _resetArmed = true; showToast('Tap Reset again within 4s to clear'); setTimeout(() => { _resetArmed = false; }, 4000); return; }
+      _resetArmed = false; state = defaultState(); saveState(); renderAll(); showToast('Started blank GPA tracker');
+    }
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = 'gradpulse-gpa-backup.json'; a.click(); URL.revokeObjectURL(url);
+      showToast('Backup file saved');
+    }
+    function importJsonBackup(event) {
+      const file = event.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try { state = { ...defaultState(), ...JSON.parse(e.target.result) }; saveState(); renderAll(); showToast('GPA data restored'); }
+        catch { showToast('Invalid GradPulse JSON backup'); }
+      };
+      reader.readAsText(file); event.target.value = '';
+    }
+    function openInstallModal() { document.getElementById('install-modal').classList.remove('hidden'); }
+    function closeInstallModal() { document.getElementById('install-modal').classList.add('hidden'); }
+    function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s])); }
+
+    async function generateGpaPDF() {
+      try {
+        const { PDFDocument, StandardFonts, rgb } = PDFLib;
+        const pdfDoc = await PDFDocument.create();
+        const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+        const fontReg = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+        let page = pdfDoc.addPage([612, 792]);
+        let y = 748; const left = 44;
+        const ensureSpace = (n) => { if (y - n < 48) { page = pdfDoc.addPage([612, 792]); y = 748; } };
+        const st = calcStats(state.courses);
+
+        page.drawRectangle({ x: 0, y: 734, width: 612, height: 58, color: rgb(0.06, 0.16, 0.2) });
+        page.drawText('GRADPULSE — ACADEMIC GPA & COURSE SUMMARY', { x: left, y: 760, size: 14, font: fontBold, color: rgb(1, 1, 1) });
+        page.drawText(`Unweighted GPA: ${st.uwGpa.toFixed(3)}  |  Weighted GPA: ${st.wGpa.toFixed(3)}  |  Total Credits: ${st.credits.toFixed(1)}`, { x: left, y: 742, size: 9.5, font: fontReg, color: rgb(0.45, 0.9, 0.85) });
+        y = 708;
+
+        state.courses.forEach(c => {
+          ensureSpace(15);
+          page.drawText(`${c.year}  |  ${c.name.slice(0, 36)} (${c.level})`, { x: left, y, size: 9, font: fontBold });
+          page.drawText(`${c.credits} cr  |  Grade: ${c.grade}`, { x: 430, y, size: 9, font: fontReg });
+          y -= 15;
+        });
+
+        const pdfBytes = await pdfDoc.save();
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const fileName = 'gradpulse-gpa-summary.pdf';
+        const file = new File([blob], fileName, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: 'GradPulse GPA Summary PDF' }); showToast('PDF shared'); return; } catch {}
+        }
+        const url = URL.createObjectURL(blob);
+        const win = window.open(url, '_blank');
+        if (!win) { const a = document.createElement('a'); a.href = url; a.download = fileName; a.click(); }
+        showToast('GPA Summary PDF ready');
+      } catch (err) { showToast('PDF error: ' + err.message); }
+    }
+
+    function renderAll() { renderStepTabs(); renderKPIs(); renderStepContent(); }
+    renderAll();
+  </script>
+</body>
+</html>
